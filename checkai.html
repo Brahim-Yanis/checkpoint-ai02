@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Product Showcase Gallery</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--bg: #f6f7fb;
+				--bg-accent: #ffffff;
+				--text: #1c2333;
+				--muted: #5c677d;
+				--primary: #4f46e5;
+				--primary-strong: #4338ca;
+				--shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+				--card-radius: 20px;
+			}
+
+			body.dark {
+				--bg: #140c06;
+				--bg-accent: #1b1109;
+				--text: #f6ede6;
+				--muted: #c7b6a7;
+				--primary: #f59e0b;
+				--primary-strong: #d97706;
+				--shadow: 0 25px 55px rgba(10, 6, 2, 0.55);
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+				font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+			}
+
+			body {
+				min-height: 100vh;
+				background: radial-gradient(circle at top, rgba(79, 70, 229, 0.12), transparent 45%),
+					var(--bg);
+				color: var(--text);
+				transition: background 0.4s ease, color 0.4s ease;
+			}
+
+			.page {
+				max-width: 1100px;
+				margin: 0 auto;
+				padding: 48px 24px 72px;
+			}
+
+			header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				margin-bottom: 48px;
+			}
+
+			.heading {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+
+			h1 {
+				font-size: clamp(2rem, 2.8vw, 2.75rem);
+				font-weight: 700;
+			}
+
+			p.subtitle {
+				color: var(--muted);
+				font-size: 1rem;
+				max-width: 480px;
+			}
+
+			.toggle {
+				border: none;
+				background: var(--bg-accent);
+				color: var(--text);
+				padding: 12px 18px;
+				border-radius: 999px;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				cursor: pointer;
+				box-shadow: var(--shadow);
+				transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
+			}
+
+			.toggle:hover {
+				transform: translateY(-2px);
+				box-shadow: 0 12px 32px rgba(79, 70, 229, 0.2);
+			}
+
+			.toggle span {
+				font-weight: 600;
+				font-size: 0.95rem;
+			}
+
+			.gallery {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+				gap: 28px;
+			}
+
+			.card {
+				background: var(--bg-accent);
+				border-radius: var(--card-radius);
+				padding: 24px;
+				position: relative;
+				overflow: hidden;
+				box-shadow: var(--shadow);
+				transform: translateY(14px);
+				opacity: 0;
+				transition: transform 0.45s ease, box-shadow 0.45s ease, background 0.4s ease;
+			}
+
+			.card.fade-in {
+				opacity: 1;
+				transform: translateY(0);
+			}
+
+			.card:hover {
+				transform: translateY(-8px) scale(1.01);
+				box-shadow: 0 24px 60px rgba(79, 70, 229, 0.18);
+			}
+
+			.badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				background: rgba(79, 70, 229, 0.12);
+				color: var(--primary-strong);
+				padding: 6px 12px;
+				border-radius: 999px;
+				font-size: 0.75rem;
+				font-weight: 600;
+				margin-bottom: 18px;
+			}
+
+			body.dark .badge {
+				background: rgba(167, 139, 250, 0.15);
+				color: #d6cbff;
+			}
+
+			.card h2 {
+				font-size: 1.4rem;
+				margin-bottom: 10px;
+			}
+
+			.card p {
+				color: var(--muted);
+				font-size: 0.95rem;
+				line-height: 1.6;
+				margin-bottom: 20px;
+			}
+
+			.price {
+				font-size: 1.2rem;
+				font-weight: 700;
+				margin-bottom: 16px;
+			}
+
+			.actions {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+
+			.btn {
+				border: none;
+				border-radius: 999px;
+				padding: 10px 18px;
+				font-weight: 600;
+				cursor: pointer;
+				transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+			}
+
+			.btn.primary {
+				background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+				color: #ffffff;
+				box-shadow: 0 12px 24px rgba(79, 70, 229, 0.25);
+			}
+
+			.btn.secondary {
+				background: transparent;
+				color: var(--primary);
+				border: 1px solid rgba(79, 70, 229, 0.3);
+			}
+
+			.btn:hover {
+				transform: translateY(-2px);
+			}
+
+			.card::after {
+				content: "";
+				position: absolute;
+				inset: auto -40px -40px auto;
+				width: 120px;
+				height: 120px;
+				background: radial-gradient(circle, rgba(79, 70, 229, 0.18), transparent 65%);
+				opacity: 0;
+				transition: opacity 0.4s ease;
+			}
+
+			.card:hover::after {
+				opacity: 1;
+			}
+
+			@media (max-width: 720px) {
+				header {
+					flex-direction: column;
+					align-items: flex-start;
+				}
+
+				.toggle {
+					width: 100%;
+					justify-content: space-between;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="page">
+			<header>
+				<div class="heading">
+					<h1>Product Showcase Gallery</h1>
+					<p class="subtitle">
+						Explore curated essentials with smooth hover interactions and a polished light/dark theme toggle.
+					</p>
+				</div>
+				<button class="toggle" id="themeToggle" type="button" aria-pressed="false">
+					<span id="toggleIcon">🌤️</span>
+					<span id="toggleLabel">Switch to Dark</span>
+				</button>
+			</header>
+
+			<section class="gallery">
+				<article class="card">
+					<span class="badge">New • Smart Audio</span>
+					<h2>Pulse Wireless Headset</h2>
+					<p>
+						Adaptive noise cancellation, 30-hour battery, and spatial sound tuned for immersive focus.
+					</p>
+					<div class="price">$199</div>
+					<div class="actions">
+						<button class="btn primary" type="button">Buy Now</button>
+						<button class="btn secondary" type="button">Preview</button>
+					</div>
+				</article>
+
+				<article class="card">
+					<span class="badge">Featured • Wellness</span>
+					<h2>Halo Smart Lamp</h2>
+					<p>
+						Sunrise glow, focus modes, and app-controlled ambiance for calm mornings and deep work.
+					</p>
+					<div class="price">$149</div>
+					<div class="actions">
+						<button class="btn primary" type="button">Buy Now</button>
+						<button class="btn secondary" type="button">Preview</button>
+					</div>
+				</article>
+
+				<article class="card">
+					<span class="badge">Limited • Travel</span>
+					<h2>Voyage Pack Pro</h2>
+					<p>
+						Modular storage, water-resistant shell, and a lightweight frame built for weekend escapes.
+					</p>
+					<div class="price">$129</div>
+					<div class="actions">
+						<button class="btn primary" type="button">Buy Now</button>
+						<button class="btn secondary" type="button">Preview</button>
+					</div>
+				</article>
+			</section>
+		</div>
+
+		<script>
+			const toggleButton = document.getElementById("themeToggle");
+			const toggleIcon = document.getElementById("toggleIcon");
+			const toggleLabel = document.getElementById("toggleLabel");
+			const cards = document.querySelectorAll(".card");
+
+			const applyTheme = (mode) => {
+				document.body.classList.toggle("dark", mode === "dark");
+				toggleButton.setAttribute("aria-pressed", mode === "dark");
+				toggleIcon.textContent = mode === "dark" ? "🌙" : "🌤️";
+				toggleLabel.textContent = mode === "dark" ? "Switch to Light" : "Switch to Dark";
+			};
+
+			const savedTheme = localStorage.getItem("preferred-theme");
+			const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+			const initialTheme = savedTheme || (prefersDark ? "dark" : "light");
+			applyTheme(initialTheme);
+
+			toggleButton.addEventListener("click", () => {
+				const isDark = document.body.classList.contains("dark");
+				const nextTheme = isDark ? "light" : "dark";
+				localStorage.setItem("preferred-theme", nextTheme);
+				applyTheme(nextTheme);
+			});
+
+			const observer = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							entry.target.classList.add("fade-in");
+							observer.unobserve(entry.target);
+						}
+					});
+				},
+				{ threshold: 0.2 }
+			);
+
+			cards.forEach((card) => observer.observe(card));
+		</script>
+	</body>
+</html>
